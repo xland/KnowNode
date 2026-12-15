@@ -1,0 +1,65 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="源文件">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="头文件">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    </Filter>
+    <Filter Include="资源文件">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Src\Canvas.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="Src\KnowList.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="Src\Detail.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="Src\KnWindow.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="Src\Splitter.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="Src\StatusBar.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="Src\TitleBar.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="Src\GraphView.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="Src\IconFont.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="Src\RichDocStore.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="Src\main.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="Src\Env.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="Src\Util.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="Src\SQLite\sqlite3.c"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="Src\Db\Db.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="Src\Db\KnowList.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="Src\Db\KnowNode.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="Src\Db\KnowLine.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="Src\Db\KnowDetail.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="Src\Db\Setting.cpp"><Filter>源文件</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Src\Canvas.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="Src\KnowList.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="Src\Detail.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="Src\KnWindow.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="Src\Splitter.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="Src\StatusBar.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="Src\TitleBar.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="Src\GraphView.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="Src\IconFont.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="Src\RichDocStore.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="Src\Env.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="Src\Util.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="Src\SQLite\sqlite3.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="Src\Db\Db.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="Src\Db\DbStmt.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="Src\Db\KnowList.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="Src\Db\KnowNode.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="Src\Db\KnowLine.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="Src\Db\KnowDetail.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="Src\Db\Setting.h"><Filter>头文件</Filter></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Res\Resource.rc"><Filter>资源文件</Filter></ResourceCompile>
+    <None Include="Res\iconfont.ttf"><Filter>资源文件</Filter></None>
+  </ItemGroup>
+</Project>

@@ -1,8 +1,8 @@
 #include "winres.h"
 
-100 ICON "Resources\\logo.ico"
+100 ICON "Res\\logo.ico"
 
-IDR_ICONFONT     RCDATA "Resources\\iconfont.ttf"
+IDR_ICONFONT     RCDATA "Res\\iconfont.ttf"
 
 VS_VERSION_INFO VERSIONINFO
 FILEVERSION 0, 0, 6, 0

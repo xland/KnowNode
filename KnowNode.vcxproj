@@ -33,8 +33,8 @@
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <PropertyGroup>
-    <OutDir>$(ProjectDir)..\Build\$(Configuration)\</OutDir>
-    <IntDir>$(ProjectDir)..\Build\obj\$(Configuration)\</IntDir>
+    <OutDir>$(ProjectDir)Build\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)Build\obj\$(Configuration)\</IntDir>
   </PropertyGroup>
   <ImportGroup Label="ExtensionSettings" />
   <ImportGroup Label="Shared" />
@@ -45,20 +45,20 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
-  <Import Project="..\..\DUI\DUI.props" />
+  <Import Project="..\DUI\DUI.props" />
   <ItemDefinitionGroup>
     <ClCompile>
-      <AdditionalIncludeDirectories>$(ProjectDir)..\..\DUI\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\DUI\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DisableSpecificWarnings>4530;%(DisableSpecificWarnings)</DisableSpecificWarnings>
       <ObjectFileName>$(IntDir)%(RelativeDir)%(Filename).obj</ObjectFileName>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <AdditionalDependencies>DUI.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(ProjectDir)..\..\DUI\Build\DUI\$(Configuration)\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(ProjectDir)..\DUI\Build\DUI\$(Configuration)\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PreBuildEvent>
-      <Command>"C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" "$(ProjectDir)..\..\DUI\DUI\DUI.vcxproj" /t:Build /p:Configuration=$(Configuration) /p:Platform=x64 /p:SolutionDir="$(ProjectDir)..\..\DUI/" /m:1 /v:minimal /nologo</Command>
+      <Command>"C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" "$(ProjectDir)..\DUI\DUI\DUI.vcxproj" /t:Build /p:Configuration=$(Configuration) /p:Platform=x64 /p:SolutionDir="$(ProjectDir)..\DUI/" /m:1 /v:minimal /nologo</Command>
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -79,64 +79,64 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Canvas.cpp" />
-    <ClCompile Include="KnowList.cpp" />
-    <ClCompile Include="KnowNew.cpp" />
-    <ClCompile Include="Detail.cpp" />
-    <ClCompile Include="KnWindow.cpp" />
-    <ClCompile Include="Splitter.cpp" />
-    <ClCompile Include="StatusBar.cpp" />
-    <ClCompile Include="TitleBar.cpp" />
-    <ClCompile Include="Db\Db.cpp" />
-    <ClCompile Include="Db\KnowDetail.cpp" />
-    <ClCompile Include="Db\KnowLine.cpp" />
-    <ClCompile Include="Db\KnowList.cpp" />
-    <ClCompile Include="Db\KnowNode.cpp" />
-    <ClCompile Include="Db\Setting.cpp" />
-    <ClCompile Include="Env.cpp" />
-    <ClCompile Include="GraphView.cpp" />
-    <ClCompile Include="GraphNode.cpp" />
-    <ClCompile Include="GraphNodeAddBtn.cpp" />
-    <ClCompile Include="GraphLineTitle.cpp" />
-    <ClCompile Include="IconFont.cpp" />
-    <ClCompile Include="ImageAssetStore.cpp" />
-    <ClCompile Include="main.cpp" />
-    <ClCompile Include="RichDocStore.cpp" />
-    <ClCompile Include="SQLite\sqlite3.c">
+    <ClCompile Include="Src\Canvas.cpp" />
+    <ClCompile Include="Src\KnowList.cpp" />
+    <ClCompile Include="Src\KnowNew.cpp" />
+    <ClCompile Include="Src\Detail.cpp" />
+    <ClCompile Include="Src\KnWindow.cpp" />
+    <ClCompile Include="Src\Splitter.cpp" />
+    <ClCompile Include="Src\StatusBar.cpp" />
+    <ClCompile Include="Src\TitleBar.cpp" />
+    <ClCompile Include="Src\Db\Db.cpp" />
+    <ClCompile Include="Src\Db\KnowDetail.cpp" />
+    <ClCompile Include="Src\Db\KnowLine.cpp" />
+    <ClCompile Include="Src\Db\KnowList.cpp" />
+    <ClCompile Include="Src\Db\KnowNode.cpp" />
+    <ClCompile Include="Src\Db\Setting.cpp" />
+    <ClCompile Include="Src\Env.cpp" />
+    <ClCompile Include="Src\GraphView.cpp" />
+    <ClCompile Include="Src\GraphNode.cpp" />
+    <ClCompile Include="Src\GraphNodeAddBtn.cpp" />
+    <ClCompile Include="Src\GraphLineTitle.cpp" />
+    <ClCompile Include="Src\IconFont.cpp" />
+    <ClCompile Include="Src\ImageAssetStore.cpp" />
+    <ClCompile Include="Src\main.cpp" />
+    <ClCompile Include="Src\RichDocStore.cpp" />
+    <ClCompile Include="Src\SQLite\sqlite3.c">
       <!-- 单线程访问（DB 全在 UI 线程）+ 只用到基础 SQL；按实际用法裁剪 amalgamation，减小产物。 -->
       <PreprocessorDefinitions>SQLITE_THREADSAFE=0;SQLITE_OMIT_DEPRECATED;SQLITE_OMIT_LOAD_EXTENSION;SQLITE_OMIT_SHARED_CACHE;SQLITE_OMIT_WAL;SQLITE_OMIT_TRACE;SQLITE_OMIT_PROGRESS_CALLBACK;SQLITE_OMIT_EXPLAIN;SQLITE_OMIT_DESERIALIZE;SQLITE_OMIT_DECLTYPE;SQLITE_OMIT_JSON;SQLITE_DEFAULT_MEMSTATUS=0;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
-    <ClCompile Include="Util.cpp" />
+    <ClCompile Include="Src\Util.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Canvas.h" />
-    <ClInclude Include="KnowList.h" />
-    <ClInclude Include="KnowNew.h" />
-    <ClInclude Include="Detail.h" />
-    <ClInclude Include="KnWindow.h" />
-    <ClInclude Include="Splitter.h" />
-    <ClInclude Include="StatusBar.h" />
-    <ClInclude Include="TitleBar.h" />
-    <ClInclude Include="Db\Db.h" />
-    <ClInclude Include="Db\DbStmt.h" />
-    <ClInclude Include="Db\KnowDetail.h" />
-    <ClInclude Include="Db\KnowLine.h" />
-    <ClInclude Include="Db\KnowList.h" />
-    <ClInclude Include="Db\KnowNode.h" />
-    <ClInclude Include="Db\Setting.h" />
-    <ClInclude Include="Env.h" />
-    <ClInclude Include="GraphView.h" />
-    <ClInclude Include="GraphNode.h" />
-    <ClInclude Include="GraphNodeAddBtn.h" />
-    <ClInclude Include="GraphLineTitle.h" />
-    <ClInclude Include="IconFont.h" />
-    <ClInclude Include="ImageAssetStore.h" />
-    <ClInclude Include="RichDocStore.h" />
-    <ClInclude Include="SQLite\sqlite3.h" />
-    <ClInclude Include="Util.h" />
+    <ClInclude Include="Src\Canvas.h" />
+    <ClInclude Include="Src\KnowList.h" />
+    <ClInclude Include="Src\KnowNew.h" />
+    <ClInclude Include="Src\Detail.h" />
+    <ClInclude Include="Src\KnWindow.h" />
+    <ClInclude Include="Src\Splitter.h" />
+    <ClInclude Include="Src\StatusBar.h" />
+    <ClInclude Include="Src\TitleBar.h" />
+    <ClInclude Include="Src\Db\Db.h" />
+    <ClInclude Include="Src\Db\DbStmt.h" />
+    <ClInclude Include="Src\Db\KnowDetail.h" />
+    <ClInclude Include="Src\Db\KnowLine.h" />
+    <ClInclude Include="Src\Db\KnowList.h" />
+    <ClInclude Include="Src\Db\KnowNode.h" />
+    <ClInclude Include="Src\Db\Setting.h" />
+    <ClInclude Include="Src\Env.h" />
+    <ClInclude Include="Src\GraphView.h" />
+    <ClInclude Include="Src\GraphNode.h" />
+    <ClInclude Include="Src\GraphNodeAddBtn.h" />
+    <ClInclude Include="Src\GraphLineTitle.h" />
+    <ClInclude Include="Src\IconFont.h" />
+    <ClInclude Include="Src\ImageAssetStore.h" />
+    <ClInclude Include="Src\RichDocStore.h" />
+    <ClInclude Include="Src\SQLite\sqlite3.h" />
+    <ClInclude Include="Src\Util.h" />
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="Resource.rc" />
+    <ResourceCompile Include="Res\Resource.rc" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />

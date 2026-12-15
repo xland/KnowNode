@@ -2,5 +2,5 @@
   <Configurations>
     <Platform Name="x64" />
   </Configurations>
-  <Project Path="Src/KnowNode.vcxproj" Id="75a20275-40b4-4c1d-a1c5-3e5822714580" />
+  <Project Path="KnowNode.vcxproj" Id="75a20275-40b4-4c1d-a1c5-3e5822714580" />
 </Solution>
