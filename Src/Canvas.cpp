@@ -79,7 +79,8 @@ Canvas::Canvas()
         .FontSize(12.f).Color(0xFF1F2329));
     searchBox->OnTextChanged([this](const dui::String& text) { graph_->SetSearch(text); });
     auto* searchIcon = search->AddChild<dui::Icon>(dui::Style()
-        .Width(14.f).Height(14.f).Color(0xFF6B7280).Cursor(dui::Cursor::Hand));
+        .Color(0xFF6B7280).Cursor(dui::Cursor::Hand));
+    searchIcon->SetFontSize(14.f);
     searchIcon->SetIcon(dui::IconName::Search);
     searchIcon->When(dui::State::Hover, dui::Style().Color(0xFF1677FF));
 
@@ -88,8 +89,8 @@ Canvas::Canvas()
         .Position(dui::Position::Absolute).Right(10.f).Top(8.f).ZIndex(4)
         .Width(26.f).JustifyContent(dui::Justify::Center).AlignItems(dui::Align::Center)
         .Cursor(dui::Cursor::Hand));
-    IconFont::CreateIcon(center, IconFont::Center, dui::Style()
-        .Width(18.f).Height(18.f).FontSize(16.f).Color(0xFF6B7280));
+    IconFont::CreateIcon(center, IconFont::Center, 16.f, dui::Style()
+        .Color(0xFF6B7280));
     center->OnClick([this](dui::PointerEvent&)
     {
         graph_->ResetView();

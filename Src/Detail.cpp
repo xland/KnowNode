@@ -53,7 +53,8 @@ Detail::Detail()
             .FlexDirection(dui::FlexDirection::Row).AlignItems(dui::Align::Center)
             .Gap(4.f).Cursor(dui::Cursor::Hand).FlexShrink(0.f));
         dirRadios_[i] = opt->AddChild<dui::Icon>(dui::Style()
-            .Width(14.f).Height(14.f).Color(0xFF1677FF));
+            .Color(0xFF1677FF));
+        dirRadios_[i]->SetFontSize(14.f);
         dirLabels_[i] = opt->AddChild<dui::Text>(dirTexts[i], dui::Style()
             .FontSize(12.f).Color(0xFF1F2329));
         opt->OnClick([this, i](dui::PointerEvent&) { SetDirection(i); });
@@ -79,8 +80,8 @@ Detail::Detail()
     auto iconTool = [boxButton](wchar_t glyph, auto fn) -> dui::Panel*
     {
         auto* b = boxButton();
-        IconFont::CreateIcon(b, glyph, dui::Style()
-            .Width(18.f).Height(18.f).FontSize(16.f).Color(0xFF6B7280));
+        IconFont::CreateIcon(b, glyph, 16.f, dui::Style()
+            .Color(0xFF6B7280));
         b->OnClick([fn](dui::PointerEvent&) { fn(); });
         return b;
     };

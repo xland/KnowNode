@@ -17,9 +17,8 @@ TitleBar::TitleBar()
         .FlexDirection(dui::FlexDirection::Row).AlignItems(dui::Align::Center)
         .Gap(8.f).Padding(dui::Thickness(12.f, 0.f, 0.f, 0.f))
         .AppRegion(dui::AppRegion::Drag));
-    IconFont::CreateIcon(titleLabel, IconFont::Nodes, dui::Style()
-        .Width(18.f).Height(18.f).FontSize(17.f).FlexShrink(0.f)
-        .Color(0xFF1677FF).AppRegion(dui::AppRegion::Drag));
+    IconFont::CreateIcon(titleLabel, IconFont::Nodes, 17.f, dui::Style()
+        .FlexShrink(0.f).Color(0xFF1677FF).AppRegion(dui::AppRegion::Drag));
     titleLabel->AddChild<dui::Text>(L"KnowNode 知点", dui::Style()
         .FontSize(14.f).Color(0xFF606060)
         .TextOverflow(dui::TextOverflow::Ellipsis)
@@ -35,11 +34,12 @@ TitleBar::TitleBar()
             .AppRegion(dui::AppRegion::NoDrag);
     };
     auto iconStyle = [] {
-        return dui::Style().Width(12.f).Height(12.f).Color(0xFF999999);
+        return dui::Style().Color(0xFF999999);
     };
 
     auto* minBtn = AddChild<dui::Panel>(titleButtonStyle());
     auto* minIcon = minBtn->AddChild<dui::Icon>(iconStyle());
+    minIcon->SetFontSize(12.f);
     minIcon->SetIcon(dui::IconName::Minimize);
     minBtn->When(dui::State::Hover, dui::Style().Background(0xFFEEEEEE));
     minBtn->OnPointerEnter([minIcon](dui::PointerEvent&) { minIcon->Set(dui::Prop::Color, 0xFF333333u); });
@@ -48,6 +48,7 @@ TitleBar::TitleBar()
 
     auto* maxBtn = AddChild<dui::Panel>(titleButtonStyle());
     maxIcon_ = maxBtn->AddChild<dui::Icon>(iconStyle());
+    maxIcon_->SetFontSize(12.f);
     maxBtn->When(dui::State::Hover, dui::Style().Background(0xFFEEEEEE));
     maxBtn->OnPointerEnter([this](dui::PointerEvent&) { maxIcon_->Set(dui::Prop::Color, 0xFF333333u); });
     maxBtn->OnPointerLeave([this](dui::PointerEvent&) { maxIcon_->Set(dui::Prop::Color, 0xFF999999u); });
@@ -55,6 +56,7 @@ TitleBar::TitleBar()
 
     auto* closeBtn = AddChild<dui::Panel>(titleButtonStyle());
     auto* closeIcon = closeBtn->AddChild<dui::Icon>(iconStyle());
+    closeIcon->SetFontSize(12.f);
     closeIcon->SetIcon(dui::IconName::Close);
     closeBtn->When(dui::State::Hover, dui::Style().Background(0xFFE81123));
     closeBtn->OnPointerEnter([closeIcon](dui::PointerEvent&) {

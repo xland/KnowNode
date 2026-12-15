@@ -25,8 +25,8 @@ KnowList::KnowList()
         .JustifyContent(dui::Justify::Center).AlignItems(dui::Align::Center)
         .CornerRadius(4.f).Cursor(dui::Cursor::Hand));
     addList->When(dui::State::Hover, dui::Style().Background(0xFFD6E5F5));
-    IconFont::CreateIcon(addList, IconFont::Add, dui::Style()
-        .Width(16.f).Height(16.f).FontSize(14.f).Color(0xFF4B5563));
+    IconFont::CreateIcon(addList, IconFont::Add, 14.f, dui::Style()
+        .Color(0xFF4B5563));
     addList->OnClick([this](dui::PointerEvent&)
     {
         if (onAddRequest_) onAddRequest_();

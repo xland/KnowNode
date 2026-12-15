@@ -3,7 +3,7 @@
 #include "DUI/DUI.h"
 
 // 项目自带的 iconfont：码位定义在 iconfont.json，字体以 exe 资源嵌入。
-// 用字体图标渲染时统一走这里——族名必须活到进程结束（Style::FontFamily 只存指针），
+// 用字体图标渲染时统一走这里——族名必须活到进程结束（Icon::SetGlyph 只存指针），
 // 且图标字号要足够大，否则 PUA 字形会糊成一团。
 class IconFont
 {
@@ -29,9 +29,10 @@ public:
     // 字体族名，进程级 static，活到进程结束。加载失败返回空串。
     static const wchar_t* Family();
 
-    // 创建一个字体图标 Text：自动套用族名，字号/颜色/尺寸由调用方给的 style 决定。
-    // glyph 传上面的码位常量，style 里必须带 FontSize。
-    static dui::Text* CreateIcon(dui::Panel* parent, wchar_t glyph, const dui::Style& style);
-    // 切换已有图标 Text 的码位（如展开/收起箭头）
-    static void SetGlyph(dui::Text* text, wchar_t glyph);
+    // 创建一个字体图标：字号即尺寸（DUI Icon 的自然尺寸 = 字号），无需再给 Width/Height。
+    // style 只管颜色/对齐等；glyph 传上面的码位常量。
+    static dui::Icon* CreateIcon(dui::Panel* parent, wchar_t glyph, float fontSize,
+                                 const dui::Style& style);
+    // 切换已有图标的码位
+    static void SetGlyph(dui::Icon* icon, wchar_t glyph);
 };
