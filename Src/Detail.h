@@ -8,25 +8,29 @@
 // 右侧详情面板：封装可拖拽分隔条、标题/工具栏/富文本编辑器，
 // 以及文档内容的加载、编辑与保存。与窗口的布局联动通过回调注入。
 //
-// 面板只服务「节点」与「连线」两种对象（整篇知识没有自己的详情）；
-// 面板随选中显隐：选中即展开，没选中则收起。
+// 面板服务三种对象：整条知识、节点与连线；未选中节点/连线时显示整条知识的详情。
+// 选中只更新内容，展开/折叠由面板最左侧的按钮控制。
 class Detail final : public dui::Panel
 {
 public:
-    enum class Kind { None, Node, Line };
+    enum class Kind { None, Knowledge, Node, Line };
 
     Detail();
 
     // entityId：节点 id / 连线 id，标题提交时用于写库。
     // 切换实体会先提交当前标题，再更新 detailId_/entityId_。
     void Show(Kind kind, int64_t detailId, int64_t entityId, const dui::String& title);
-    // 清空内容：落盘当前编辑 → 丢掉当前对象 → 面板收起。
+    // 清空内容并收起面板：落盘当前编辑 → 丢掉当前对象。
     void Clear();
     void Flush();
 
     Kind CurrentKind() const { return kind_; }
     /// 当前有没有内容可显示（选中了节点或连线）
     bool HasContent() const { return kind_ != Kind::None; }
+    bool Expanded() const { return expanded_; }
+    bool IsOpen() const { return expanded_ && HasContent(); }
+    void SetExpanded(bool expanded);
+    void ToggleExpanded() { SetExpanded(!expanded_); }
     void SetTitle(const dui::String& title);
     void UpdateTitleIf(Kind kind, int64_t detailId, const dui::String& title);
 
@@ -34,7 +38,7 @@ public:
     float Width() const { return width_; }
     void ApplyLayout();
 
-    /// 面板占位变了（拖分隔条、内容切换导致显隐）→ 外层重排三栏
+    /// 面板占位变了（拖分隔条、展开/折叠导致显隐）→ 外层重排三栏
     void OnResize(std::function<void()> fn) { onResize_ = std::move(fn); }
     void OnWidthCommitted(std::function<void()> fn) { onWidthCommitted_ = std::move(fn); }
     void SetPickImage(std::function<bool(dui::String&)> fn) { pickImage_ = std::move(fn); }
@@ -44,7 +48,7 @@ public:
     }
     /// 连线箭头方向变更：回调参数为 (lineId, direction: 0=A→B 1=B→A 2=双向)
     void OnLineDirection(std::function<void(int64_t, int)> fn) { onLineDirection_ = std::move(fn); }
-    /// 标题提交：回调参数为 (kind, entityId, text)，仅 Node/Line 触发
+    /// 标题提交：回调参数为 (kind, entityId, text)，Knowledge/Node/Line 触发
     void OnTitleCommit(std::function<void(Kind, int64_t, const dui::String&)> fn)
     {
         onTitleCommit_ = std::move(fn);
@@ -80,6 +84,7 @@ private:
     dui::richtext::RichDoc doc_;
     dui::String lastSavedJson_;
     bool dirty_ = false;
+    bool expanded_ = false;                   // 面板是否展开（由最左侧按钮控制）
     float width_ = 600.f;
     float dragBase_ = 0.f;
 

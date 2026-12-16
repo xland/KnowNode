@@ -10,8 +10,8 @@ namespace db {
  * know_list 表：一个个「知识」（历史知识、编程知识、文学知识……），
  * 每一项是一张网的入口。
  *
- * 知识**本身没有详情**：详情只属于节点与连线（见 KnowDetail），
- * 想给一个知识写整体描述就建一个节点。
+ * 知识本身也有一条详情（detail_id → know_detail），用于记录整张网的说明；
+ * 节点与连线另有各自的详情（见 KnowNode / KnowLine）。
  */
 struct KnowListItem
 {
@@ -39,6 +39,8 @@ public:
     std::vector<KnowListItem> all() const;
     /// 取单个知识；找不到返回 false
     bool get(int64_t id, KnowListItem& out) const;
+    /// 取整条知识的详情 id；旧库缺值时自动创建一条空详情
+    int64_t detailId(int64_t id) const;
 
 private:
     KnowList();

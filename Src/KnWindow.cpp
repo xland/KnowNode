@@ -15,6 +15,7 @@ namespace
     constexpr float kDetailMin = 300.f;
     constexpr float kCanvasMin = 300.f;      // 详情按设定宽度占位，画布是被挤压的一方
     constexpr float kSplitterWidth = 4.f;    // splitter 命中区宽度（同老项目 .splitter）
+    constexpr float kToggleWidth = 18.f;     // 悬浮按钮宽度
 
     float LoadWidth(const char* key, float fallback, float minWidth)
     {
@@ -63,22 +64,41 @@ void KnWindow::ApplyPanelWidths()
 {
     // avail = 列表 + 画布 + 详情（splitter 已从窗口宽度中扣除）。
     const float bodyWidth = ClientSizeDip().x;
-    const bool hasDetail = detail_->HasContent();
-    const float fixed = kSplitterWidth + (hasDetail ? kSplitterWidth : 0.f);
+    const bool detailOpen = detail_->IsOpen();
+    const float fixed = kSplitterWidth + (detailOpen ? kSplitterWidth : 0.f);
     const float avail = bodyWidth - fixed;
-    const float detailNow = hasDetail ? detail_->Width() : 0.f;
+    const float detailNow = detailOpen ? detail_->Width() : 0.f;
 
     // 优先保列表与详情最小值；画布/空白页不足时按老项目规则牺牲它。
     listWidth_ = std::clamp(listWidth_, kListMin,
         std::max(kListMin, avail - kCanvasMin - detailNow));
-    if (hasDetail)
+    if (detailOpen)
     {
         detail_->SetWidth(std::clamp(detail_->Width(), kDetailMin,
             std::max(kDetailMin, avail - listWidth_ - kCanvasMin)));
     }
 
     category_->Set(dui::Prop::Width, listWidth_);
+    ApplyToggleButton();
     Root()->InvalidateLayout();
+}
+
+void KnWindow::ApplyToggleButton()
+{
+    // 悬浮层保持 Visible(false)：自身全高不画不命中，否则会盖住详情 splitter。
+    // 只让中间小按钮显式可见（隐藏父层下显式可见的子元素仍画仍命中）。
+    const bool show = detail_->HasContent();
+    toggle_->Set(dui::Prop::Visible, show ? 1u : 0u);
+    if (!show) return;
+
+    // 按钮始终在面板外侧：展开时右边缘贴面板内容区左缘（覆盖分隔条、不压面板），
+    // 收起时面板宽 0，右边缘贴窗口右缘。
+    const float right = detail_->IsOpen()
+        ? detail_->Width()
+        : 0.f;
+    toggleLayer_->Set(dui::Prop::Right, right);
+    toggleIcon_->SetIcon(detail_->IsOpen() ? dui::IconName::PageRight
+                                           : dui::IconName::PageLeft);
 }
 
 void KnWindow::SavePanelWidths()
@@ -96,8 +116,10 @@ void KnWindow::BuildUi()
     titleBar_ = Root()->AddChild<TitleBar>();
     titleBar_->Init(this);
 
-    auto* body = Root()->AddChild<dui::Panel>(dui::Style()
-        .FlexGrow(1.f).FlexDirection(dui::FlexDirection::Row));
+    body_ = Root()->AddChild<dui::Panel>(dui::Style()
+        .FlexGrow(1.f).FlexDirection(dui::FlexDirection::Row)
+        .Position(dui::Position::Relative));   // 悬浮按钮的包含块，保证命中测试有非零父宽度
+    dui::Panel* body = body_;
 
     category_ = body->AddChild<KnowList>(dui::Style().Width(listWidth_));
     category_->OnSelect([this](int64_t id) { OpenList(id); });
@@ -151,8 +173,7 @@ void KnWindow::BuildUi()
     });
     canvas_->OnDeleted([this]
     {
-        detail_->Clear();      // 内部会落盘：被删对象的最后几笔编辑不丢
-        OpenList(currentListId_);
+        OpenList(currentListId_);   // Show 内部会落盘并切回整条知识详情
     });
     canvas_->OnNodeCount([this](size_t count)
     {
@@ -170,7 +191,12 @@ void KnWindow::BuildUi()
     });
     detail_->OnTitleCommit([this](Detail::Kind kind, int64_t entityId, const dui::String& text)
     {
-        if (kind == Detail::Kind::Node) canvas_->RenameNodeById(entityId, text);
+        if (kind == Detail::Kind::Knowledge)
+        {
+            db::KnowList::instance().rename(entityId, dui::WideToUtf8(text.c_str()));
+            category_->Refresh();
+        }
+        else if (kind == Detail::Kind::Node) canvas_->RenameNodeById(entityId, text);
         else if (kind == Detail::Kind::Line) canvas_->RenameLineById(entityId, text);
     });
     detail_->OnResize([this] { ApplyPanelWidths(); });
@@ -193,6 +219,27 @@ void KnWindow::BuildUi()
     {
         return ImageAssetStore::Save(src);
     });
+
+    // 展开/折叠按钮：作为 body 的绝对定位子项，避免收起时 Detail 宽 0 导致按钮命中不到。
+    // 悬浮层自身隐藏（不画不命中），中间小按钮显式可见。
+    toggleLayer_ = body->AddChild<dui::Panel>(dui::Style()
+        .Position(dui::Position::Absolute)
+        .Right(0.f).Top(0.f).Bottom(0.f).Width(kToggleWidth)
+        .FlexDirection(dui::FlexDirection::Column)
+        .JustifyContent(dui::Justify::Center).AlignItems(dui::Align::Center)
+        .Visible(false).ZIndex(1));
+    toggle_ = toggleLayer_->AddChild<dui::Panel>(dui::Style()
+        .Width(kToggleWidth).Height(36.f).FlexShrink(0.f)
+        .Visible(true)
+        .FlexDirection(dui::FlexDirection::Row)
+        .JustifyContent(dui::Justify::Center).AlignItems(dui::Align::Center)
+        .CornerRadius(dui::CornerRadii(4.f, 0.f, 0.f, 4.f))
+        .Background(0xFFEBEBEB).Cursor(dui::Cursor::Hand));
+    toggle_->When(dui::State::Hover, dui::Style().Background(0xFFE1E8F2));
+    toggleIcon_ = toggle_->AddChild<dui::Icon>(dui::Style().Color(0xFF6B7280));
+    toggleIcon_->SetFontSize(12.f);
+    toggleIcon_->SetIcon(dui::IconName::PageLeft);
+    toggle_->OnClick([this](dui::PointerEvent&) { detail_->ToggleExpanded(); });
 
     // 未选中任何知识时的空白页：占满画布+详情区域。按钮仅在空白页时动态创建。
     blank_ = body->AddChild<dui::Panel>(dui::Style()
@@ -279,11 +326,16 @@ void KnWindow::OpenList(int64_t listId)
 
     category_->SetSelected(listId);
     canvas_->SetList(listId);
+    ShowKnowledgeDetail(listId);
+}
 
-    // 知识本身没有详情：切换知识后详情面板回到「无内容」状态（收起、不占宽度）。
-    // Clear 内部会落盘并提交标题，上一份内容的最后几笔编辑不会丢。
-    detail_->Clear();
-    ApplyPanelWidths();
+void KnWindow::ShowKnowledgeDetail(int64_t listId)
+{
+    db::KnowListItem item;
+    db::KnowList::instance().get(listId, item);
+    const int64_t detailId = db::KnowList::instance().detailId(listId);
+    detail_->Show(Detail::Kind::Knowledge, detailId, listId,
+                  dui::Utf8ToWide(item.name.c_str()));
 }
 
 void KnWindow::SelectGraphItem(int64_t nodeId, int64_t lineId)
@@ -324,10 +376,10 @@ void KnWindow::SelectGraphItem(int64_t nodeId, int64_t lineId)
         return;
     }
 
-    // 点画布空白：没有选中任何对象 → 详情面板收起。
-    detail_->Clear();
+    // 点画布空白：切回整条知识详情；面板开合仍由左侧按钮控制。
     selectedNodeDetailId_ = 0;
     selectedLineDetailId_ = 0;
     dui::Emit(kStatusSelectionEvent, StatusSelectionEvent{});   // 点空白取消选中
+    ShowKnowledgeDetail(currentListId_);
 }
 

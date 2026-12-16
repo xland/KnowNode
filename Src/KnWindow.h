@@ -37,9 +37,11 @@ private:
     void ShowRenameKnowledgeWindow(int64_t listId);
     void ShowKnowledgeWindow(int64_t listId, const dui::String& initial);
     void ApplyPanelWidths();
+    void ApplyToggleButton();
     void SavePanelWidths();
 
     void OpenList(int64_t listId);
+    void ShowKnowledgeDetail(int64_t listId);
     void SelectGraphItem(int64_t nodeId, int64_t lineId);
 
     KnowList* category_ = nullptr;
@@ -47,6 +49,10 @@ private:
     Detail* detail_ = nullptr;
     dui::Panel* blank_ = nullptr;            // 未选中知识时的空白页
     dui::Button* newKnowledgeBtn_ = nullptr; // 仅在空白页存在
+    dui::Panel* body_ = nullptr;             // 三栏容器：悬浮按钮的包含块
+    dui::Panel* toggleLayer_ = nullptr;      // 绝对定位悬浮层（不占宽度）
+    dui::Panel* toggle_ = nullptr;           // 展开/折叠按钮
+    dui::Icon* toggleIcon_ = nullptr;
     std::unique_ptr<KnowNew> newKnowledge_;  // 新建知识窗口，关闭后延迟释放
     StatusBar* statusBar_ = nullptr;
     TitleBar* titleBar_ = nullptr;

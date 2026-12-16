@@ -13,7 +13,8 @@ namespace
 
 Detail::Detail()
 {
-    SetStyle(dui::Style().FlexDirection(dui::FlexDirection::Row).FlexShrink(0.f));
+    SetStyle(dui::Style()
+        .FlexDirection(dui::FlexDirection::Row).FlexShrink(0.f));
 
     splitter_ = AddChild<Splitter>(dui::Style()
         .Width(kSplitterWidth).FlexShrink(0.f)
@@ -179,6 +180,7 @@ void Detail::Clear()
     CommitTitle();
     Flush();
     kind_ = Kind::None;
+    expanded_ = false;
     detailId_ = 0;
     entityId_ = 0;
     dirLineId_ = 0;
@@ -195,10 +197,11 @@ void Detail::Clear()
 
 void Detail::CommitTitle()
 {
-    if (entityId_ == 0 || (kind_ != Kind::Node && kind_ != Kind::Line)) return;
+    if (entityId_ == 0 || (kind_ != Kind::Knowledge && kind_ != Kind::Node && kind_ != Kind::Line)) return;
     dui::String text = title_->GetText();
     if (text == lastTitle_) return;
     if (kind_ == Kind::Node && text.empty()) text = L"未命名";
+    if (kind_ == Kind::Knowledge && text.empty()) text = L"未命名知识";
     lastTitle_ = text;
     title_->SetText(text);
     if (onTitleCommit_) onTitleCommit_(kind_, entityId_, text);
@@ -305,10 +308,20 @@ void Detail::SetWidth(float width)
     ApplyLayout();
 }
 
+void Detail::SetExpanded(bool expanded)
+{
+    if (expanded_ == expanded) return;
+    expanded_ = expanded;
+    ApplyLayout();
+    if (onResize_) onResize_();
+}
+
 void Detail::ApplyLayout()
 {
-    // 面板随内容显隐：选中节点/连线时展开，否则收起且不占位。
-    const bool visible = HasContent();
+    // 收起时 Detail 不占位（无白边）；悬浮按钮由 KnWindow 作为 body 的绝对定位子项维护，
+    // 不受这里 0 宽度影响。
+    const bool visible = expanded_ && HasContent();
+    Set(dui::Prop::Width, visible ? kSplitterWidth + width_ : 0.f);
     splitter_->Set(dui::Prop::Width, visible ? kSplitterWidth : 0.f);
     splitter_->Set(dui::Prop::Visible, visible ? 1u : 0u);
     panel_->Set(dui::Prop::Width, visible ? width_ : 0.f);
