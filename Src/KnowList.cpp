@@ -1,32 +1,31 @@
 #include "KnowList.h"
 
 #include "Db/KnowList.h"
-#include "IconFont.h"
 
 KnowList::KnowList()
 {
     SetStyle(dui::Style()
         .FlexShrink(0.f)
         .FlexDirection(dui::FlexDirection::Column)
-        .Background(0xFFFAFAFA)
-        .BorderWidth(dui::Thickness(0.f, 0.f, 1.f, 0.f))
-        .BorderColor(0xFFE5E6EB));
+        .Background(0xFFFAFAFA));
 
     auto* head = AddChild<dui::Panel>(dui::Style()
         .Height(28.f).FlexShrink(0.f)
         .FlexDirection(dui::FlexDirection::Row).AlignItems(dui::Align::Center)
-        .Padding(dui::Thickness(12.f, 0.f, 8.f, 0.f))
+        .Padding(dui::Thickness(12.f, 0.f, 0.f, 0.f))   // 右侧不留白，加号贴 Title 最右
         .Background(0xFFF6F6F6));
     head->AddChild<dui::Text>(L"知识列表", dui::Style()
         .FontSize(13.f).Color(0xFF1F2329).FlexGrow(1.f));
     auto* addList = head->AddChild<dui::Panel>(dui::Style()
-        .Width(22.f).Height(22.f)
+        .Width(22.f).Height(28.f)                       // 高度与 Title 区域相同
+        .FlexShrink(0.f)
         .FlexDirection(dui::FlexDirection::Row)
         .JustifyContent(dui::Justify::Center).AlignItems(dui::Align::Center)
-        .CornerRadius(4.f).Cursor(dui::Cursor::Hand));
+        .Cursor(dui::Cursor::Hand));                    // 无 padding / margin、无圆角
     addList->When(dui::State::Hover, dui::Style().Background(0xFFD6E5F5));
-    IconFont::CreateIcon(addList, IconFont::Add, 14.f, dui::Style()
-        .Color(0xFF4B5563));
+    auto* addIcon = addList->AddChild<dui::Icon>(dui::Style().Color(0xFF4B5563));
+    addIcon->SetFontSize(14.f);
+    addIcon->SetIcon(dui::IconName::Add);
     addList->OnClick([this](dui::PointerEvent&)
     {
         if (onAddRequest_) onAddRequest_();

@@ -228,17 +228,32 @@ void KnWindow::BuildUi()
         .FlexDirection(dui::FlexDirection::Column)
         .JustifyContent(dui::Justify::Center).AlignItems(dui::Align::Center)
         .Visible(false).ZIndex(1));
+    // 白底按钮 + 左/上/下 1 物理像素边框（右侧无）+ 左侧圆角。DUI 分边边框不画圆角，
+    // 故用外层背景模拟边框、内层白底盖住中间；hover 时外层背景与图标同改主题蓝，
+    // 内层白色与两层同心圆角始终不变。
+    // 内层 Left/Top/Bottom 必须内缩"1 物理像素对应的 DIP"，这样发射期各边界 round
+    // 后露出的边框恒为 1 像素；若写死 1 DIP，125% DPI 下 1.25px 会随小数相位变成
+    // 1 或 2 像素（左右不均 / 右边冒出边框）。Right=0 使内外层右边界同坐标 → 右边框恒 0。
+    const float borderDip = PxToDip(1.f);
     toggle_ = toggleLayer_->AddChild<dui::Panel>(dui::Style()
-        .Width(kToggleWidth).Height(36.f).FlexShrink(0.f)
-        .Visible(true)
+        .Width(kToggleWidth).Height(48.f).FlexShrink(0.f)
+        .Visible(true).Position(dui::Position::Relative)
+        .Background(0xFFEEEEEE)                 // 常态边框色 = splitter 色
+        .CornerRadius(dui::CornerRadii(8.f, 0.f, 0.f, 8.f))
+        .Cursor(dui::Cursor::Hand));
+    toggle_->When(dui::State::Hover, dui::Style().Background(0xFF1677FFu));
+    auto* toggleInner = toggle_->AddChild<dui::Panel>(dui::Style()
+        .Position(dui::Position::Absolute)
+        .Left(borderDip).Top(borderDip).Right(0.f).Bottom(borderDip)
+        .Background(0xFFFFFFFF)
+        .CornerRadius(dui::CornerRadii(8.f - borderDip, 0.f, 0.f, 8.f - borderDip))
         .FlexDirection(dui::FlexDirection::Row)
-        .JustifyContent(dui::Justify::Center).AlignItems(dui::Align::Center)
-        .CornerRadius(dui::CornerRadii(4.f, 0.f, 0.f, 4.f))
-        .Background(0xFFEBEBEB).Cursor(dui::Cursor::Hand));
-    toggle_->When(dui::State::Hover, dui::Style().Background(0xFFE1E8F2));
-    toggleIcon_ = toggle_->AddChild<dui::Icon>(dui::Style().Color(0xFF6B7280));
+        .JustifyContent(dui::Justify::Center).AlignItems(dui::Align::Center));
+    toggleIcon_ = toggleInner->AddChild<dui::Icon>(dui::Style().Color(0xFF6B7280));
     toggleIcon_->SetFontSize(12.f);
     toggleIcon_->SetIcon(dui::IconName::PageLeft);
+    toggle_->OnPointerEnter([this](dui::PointerEvent&) { toggleIcon_->Set(dui::Prop::Color, 0xFF1677FFu); });
+    toggle_->OnPointerLeave([this](dui::PointerEvent&) { toggleIcon_->Set(dui::Prop::Color, 0xFF6B7280u); });
     toggle_->OnClick([this](dui::PointerEvent&) { detail_->ToggleExpanded(); });
 
     // 未选中任何知识时的空白页：占满画布+详情区域。按钮仅在空白页时动态创建。
