@@ -98,7 +98,6 @@
     <ClCompile Include="Src\GraphNode.cpp" />
     <ClCompile Include="Src\GraphNodeAddBtn.cpp" />
     <ClCompile Include="Src\GraphLineTitle.cpp" />
-    <ClCompile Include="Src\IconFont.cpp" />
     <ClCompile Include="Src\ImageAssetStore.cpp" />
     <ClCompile Include="Src\main.cpp" />
     <ClCompile Include="Src\RichDocStore.cpp" />
@@ -129,7 +128,6 @@
     <ClInclude Include="Src\GraphNode.h" />
     <ClInclude Include="Src\GraphNodeAddBtn.h" />
     <ClInclude Include="Src\GraphLineTitle.h" />
-    <ClInclude Include="Src\IconFont.h" />
     <ClInclude Include="Src\ImageAssetStore.h" />
     <ClInclude Include="Src\RichDocStore.h" />
     <ClInclude Include="Src\SQLite\sqlite3.h" />

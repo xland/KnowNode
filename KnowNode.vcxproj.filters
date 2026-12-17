@@ -23,7 +23,6 @@
     <ClCompile Include="Src\StatusBar.cpp"><Filter>源文件</Filter></ClCompile>
     <ClCompile Include="Src\TitleBar.cpp"><Filter>源文件</Filter></ClCompile>
     <ClCompile Include="Src\GraphView.cpp"><Filter>源文件</Filter></ClCompile>
-    <ClCompile Include="Src\IconFont.cpp"><Filter>源文件</Filter></ClCompile>
     <ClCompile Include="Src\RichDocStore.cpp"><Filter>源文件</Filter></ClCompile>
     <ClCompile Include="Src\main.cpp"><Filter>源文件</Filter></ClCompile>
     <ClCompile Include="Src\Env.cpp"><Filter>源文件</Filter></ClCompile>
@@ -45,7 +44,6 @@
     <ClInclude Include="Src\StatusBar.h"><Filter>头文件</Filter></ClInclude>
     <ClInclude Include="Src\TitleBar.h"><Filter>头文件</Filter></ClInclude>
     <ClInclude Include="Src\GraphView.h"><Filter>头文件</Filter></ClInclude>
-    <ClInclude Include="Src\IconFont.h"><Filter>头文件</Filter></ClInclude>
     <ClInclude Include="Src\RichDocStore.h"><Filter>头文件</Filter></ClInclude>
     <ClInclude Include="Src\Env.h"><Filter>头文件</Filter></ClInclude>
     <ClInclude Include="Src\Util.h"><Filter>头文件</Filter></ClInclude>
@@ -60,6 +58,5 @@
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Res\Resource.rc"><Filter>资源文件</Filter></ResourceCompile>
-    <None Include="Res\iconfont.ttf"><Filter>资源文件</Filter></None>
   </ItemGroup>
 </Project>

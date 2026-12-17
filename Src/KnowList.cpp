@@ -21,8 +21,8 @@ KnowList::KnowList()
         .FlexShrink(0.f)
         .FlexDirection(dui::FlexDirection::Row)
         .JustifyContent(dui::Justify::Center).AlignItems(dui::Align::Center)
-        .Cursor(dui::Cursor::Hand));                    // 无 padding / margin、无圆角
-    addList->When(dui::State::Hover, dui::Style().Background(0xFFD6E5F5));
+        .Cursor(dui::Cursor::Hand)                      // 无 padding / margin、无圆角
+        .When(dui::State::Hover, dui::Style().Background(0xFFD6E5F5)));
     auto* addIcon = addList->AddChild<dui::Icon>(dui::Style().Color(0xFF4B5563));
     addIcon->SetFontSize(14.f);
     addIcon->SetIcon(dui::IconName::Add);
@@ -47,13 +47,13 @@ void KnowList::Refresh()
             .Height(28.f).FlexShrink(0.f)
             .FlexDirection(dui::FlexDirection::Row).AlignItems(dui::Align::Center)
             .Padding(dui::Thickness(0.f, 12.f))
-            .Cursor(dui::Cursor::Hand));
-        row.panel->When(dui::State::Hover, dui::Style().Background(0xFFE8ECF4));
-        row.panel->When(dui::State::Selected, dui::Style().Background(0xFFD3E3FD));
+            .Cursor(dui::Cursor::Hand)
+            .When(dui::State::Hover, dui::Style().Background(0xFFE8ECF4))
+            .When(dui::State::Selected, dui::Style().Background(0xFFD3E3FD)));
         row.text = row.panel->AddChild<dui::Text>(L"", dui::Style()
             .FontSize(13.f).Color(0xFF1F2329).FlexGrow(1.f)
-            .TextOverflow(dui::TextOverflow::Ellipsis));
-        row.text->When(dui::State::Selected, dui::Style().Color(0xFF0056B3));
+            .TextOverflow(dui::TextOverflow::Ellipsis)
+            .When(dui::State::Selected, dui::Style().Color(0xFF0056B3)));
         rows_.push_back(row);
     }
 

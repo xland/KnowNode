@@ -4,7 +4,6 @@
 
 #include "Db/KnowLine.h"
 #include "Db/KnowNode.h"
-#include "IconFont.h"
 
 namespace
 {
@@ -79,18 +78,20 @@ Canvas::Canvas()
         .FontSize(12.f).Color(0xFF1F2329));
     searchBox->OnTextChanged([this](const dui::String& text) { graph_->SetSearch(text); });
     auto* searchIcon = search->AddChild<dui::Icon>(dui::Style()
-        .Color(0xFF6B7280).Cursor(dui::Cursor::Hand));
+        .Color(0xFF6B7280).Cursor(dui::Cursor::Hand)
+        .When(dui::State::Hover, dui::Style().Color(0xFF1677FF)));
     searchIcon->SetFontSize(14.f);
     searchIcon->SetIcon(dui::IconName::Search);
-    searchIcon->When(dui::State::Hover, dui::Style().Color(0xFF1677FF));
 
-    // 右上角「回到中心」：老项目 icon-center 四角取景框，用提供的 SVG 资源。
+    // 右上角「回到中心」：DUI Icon 内置 Segoe MDL2 Assets 码位 E9A6（FitPage）。
     auto* center = AddChild<dui::Panel>(cardStyle()
         .Position(dui::Position::Absolute).Right(10.f).Top(8.f).ZIndex(4)
         .Width(26.f).JustifyContent(dui::Justify::Center).AlignItems(dui::Align::Center)
         .Cursor(dui::Cursor::Hand));
-    IconFont::CreateIcon(center, IconFont::Center, 16.f, dui::Style()
+    auto* centerIcon = center->AddChild<dui::Icon>(dui::Style()
         .Color(0xFF6B7280));
+    centerIcon->SetFontSize(16.f);
+    centerIcon->SetGlyph(0xE9A6);
     center->OnClick([this](dui::PointerEvent&)
     {
         graph_->ResetView();

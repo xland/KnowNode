@@ -1,7 +1,6 @@
 #include "Detail.h"
 
 #include "Db/KnowDetail.h"
-#include "IconFont.h"
 #include "RichDocStore.h"
 
 namespace
@@ -9,6 +8,33 @@ namespace
     namespace rt = dui::richtext;
 
     constexpr float kSplitterWidth = 4.f;
+
+    // Segoe MDL2 Assets 码位（DUI Icon 内置字体）
+    constexpr wchar_t kBoldGlyph = 0xE8DD;
+    constexpr wchar_t kItalicGlyph = 0xE8DB;
+    constexpr wchar_t kUnderlineGlyph = 0xE8DC;
+    constexpr wchar_t kBulletedListGlyph = 0xE8FD;
+
+    // 图片图标 SVG（path 坐标整数化，内联以避免新增资源文件）
+    constexpr char kImageSvg[] = R"SVG(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <path fill="#6B7280" d="M341 467a35 35 0 0 1 49 2l187 175 124-115a36 36 0 0 1 48 0L896 696V128H128v568zM911 51c33 0 61 24 61 56v735c0 33-27 53-61 53H112C78 896 51 876 51 843V108c0-33 28-57 62-57zm-290 307a109 109 0 0 1 8-121A109 109 0 1 1 622 358"/>
+</svg>)SVG";
+
+    // 引用图标 SVG（同样整数化，内联）
+    constexpr char kQuoteSvg[] = R"SVG(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <path fill="#6B7280" d="M154 534a333 333 0 0 1 310-328l2 34C330 278 274 392 267 512H461c28 0 26 22 26 50v231c0 28-23 26-51 26h-256c-28 0-26-23-26-51zm410 0a333 333 0 0 1 310-328l2 34c-135 38-191 153-198 272H870c28 0 26 22 26 50v231c0 28-23 26-51 26h-256c-28 0-26-23-26-51z"/>
+</svg>)SVG";
+
+    // 分割线图标 SVG（整数化，内联）
+    constexpr char kRuleSvg[] = R"SVG(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <path fill="#6B7280" d="M102 461h819v102H102z"/>
+</svg>)SVG";
+
+    // 删除线图标 SVG（整数化，内联）
+    constexpr char kStrikeSvg[] = R"SVG(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <path fill="#6B7280" d="M358 840c-41-20-77-46-113-77a31 31 0 0 1-10-26l15-31h51c51 61 108 87 189 87 51 0 92-15 118-31 31-20 31-61 31-67 10-61-46-108-46-108h108c15 36 20 61 20 87v41l-31 61c-31 41-56 51-82 61a307 307 0 0 1-123 31c-51 0-92-15-128-31M348 461L307 425c-20-26-26-41-26-82 0-36 5-67 26-92 20-31 51-51 82-67a323 323 0 0 1 241 0 205 205 0 0 1 87 51l15 36c0 5 10 20-10 36-20 10-46 5-51 0a154 154 0 0 0-61-51c-20-10-51-15-102-20-36 0-72 10-102 31-41 31-51 41-51 77 0 41 26 51 61 77 31 20 56 36 97 51H348z"/>
+  <path fill="#6B7280" d="M154 538V461h717v77z"/>
+</svg>)SVG";
 }
 
 Detail::Detail()
@@ -19,8 +45,8 @@ Detail::Detail()
     splitter_ = AddChild<Splitter>(dui::Style()
         .Width(kSplitterWidth).FlexShrink(0.f)
         .Background(0xFFEEEEEE)
-        .Cursor(dui::Cursor::SizeWE));
-    splitter_->When(dui::State::Hover, dui::Style().Background(0xFFdddddd));
+        .Cursor(dui::Cursor::SizeWE)
+        .When(dui::State::Hover, dui::Style().Background(0xFFdddddd)));
     splitter_->OnDragStart([this] { dragBase_ = width_; });
     splitter_->OnDrag([this](float dx) { width_ = dragBase_ - dx; if (onResize_) onResize_(); });
     splitter_->OnDragEnd([this] { if (onWidthCommitted_) onWidthCommitted_(); });
@@ -73,16 +99,19 @@ Detail::Detail()
             .Width(32.f).Height(30.f)
             .FlexDirection(dui::FlexDirection::Row)
             .JustifyContent(dui::Justify::Center).AlignItems(dui::Align::Center)
-            .Cursor(dui::Cursor::Hand));
-        b->When(dui::State::Hover, dui::Style().Background(0xFFEFF1F6));
-        b->When(dui::State::Selected, dui::Style().Background(0xFFDCEAFF));
+            .Cursor(dui::Cursor::Hand)
+            .When(dui::State::Hover, dui::Style().Background(0xFFEFF1F6))
+            .When(dui::State::Selected, dui::Style().Background(0xFFDCEAFF)));
         return b;
     };
-    auto iconTool = [boxButton](wchar_t glyph, auto fn) -> dui::Panel*
+    // DUI Icon 内置 MDL2 码位（默认字体族）
+    auto iconToolBuiltin = [boxButton](wchar_t glyph, auto fn) -> dui::Panel*
     {
         auto* b = boxButton();
-        IconFont::CreateIcon(b, glyph, 16.f, dui::Style()
+        auto* icon = b->AddChild<dui::Icon>(dui::Style()
             .Color(0xFF6B7280));
+        icon->SetFontSize(16.f);
+        icon->SetGlyph(glyph);
         b->OnClick([fn](dui::PointerEvent&) { fn(); });
         return b;
     };
@@ -90,18 +119,46 @@ Detail::Detail()
     // 行内格式（对当前选区切换，需先选中文字才生效）
     auto idx = [](dui::richtext::InlineStyle style) { return static_cast<size_t>(style); };
     inlineStyleBtns_[idx(dui::richtext::InlineStyle::Bold)] =
-        iconTool(IconFont::Bold, [this] { if (editor_->ToggleBold()) MarkDirty(); });
+        iconToolBuiltin(kBoldGlyph, [this] { if (editor_->ToggleBold()) MarkDirty(); });
     inlineStyleBtns_[idx(dui::richtext::InlineStyle::Italic)] =
-        iconTool(IconFont::Italic, [this] { if (editor_->ToggleItalic()) MarkDirty(); });
+        iconToolBuiltin(kItalicGlyph, [this] { if (editor_->ToggleItalic()) MarkDirty(); });
     inlineStyleBtns_[idx(dui::richtext::InlineStyle::Underline)] =
-        iconTool(IconFont::Underline, [this] { if (editor_->ToggleUnderline()) MarkDirty(); });
-    inlineStyleBtns_[idx(dui::richtext::InlineStyle::Strike)] =
-        iconTool(IconFont::Strike, [this] { if (editor_->ToggleStrike()) MarkDirty(); });
+        iconToolBuiltin(kUnderlineGlyph, [this] { if (editor_->ToggleUnderline()) MarkDirty(); });
+    // 删除线：内联 SVG。
+    {
+        auto* b = boxButton();
+        auto* strike = b->AddChild<dui::Svg>(dui::Style()
+            .Width(16.f).Height(16.f));
+        strike->LoadSvgMemory(kStrikeSvg, static_cast<uint32_t>(sizeof(kStrikeSvg) - 1));
+        b->OnClick([this](dui::PointerEvent&) { if (editor_->ToggleStrike()) MarkDirty(); });
+        inlineStyleBtns_[idx(dui::richtext::InlineStyle::Strike)] = b;
+    }
     // 块级：分割线 / 无序列表 / 引用 / 图片
-    iconTool(IconFont::HorizonLine, [this] { AppendBlock(rt::BlockKind::Rule); });
-    iconTool(IconFont::ListBullet, [this] { if (editor_->MakeList()) MarkDirty(); });
-    iconTool(IconFont::Quote, [this] { AppendBlock(rt::BlockKind::Quote); });
-    iconTool(IconFont::Image, [this] { InsertImageFile(); });
+    // 分割线：内联 SVG。
+    {
+        auto* b = boxButton();
+        auto* rule = b->AddChild<dui::Svg>(dui::Style()
+            .Width(16.f).Height(16.f));
+        rule->LoadSvgMemory(kRuleSvg, static_cast<uint32_t>(sizeof(kRuleSvg) - 1));
+        b->OnClick([this](dui::PointerEvent&) { AppendBlock(rt::BlockKind::Rule); });
+    }
+    iconToolBuiltin(kBulletedListGlyph, [this] { if (editor_->MakeList()) MarkDirty(); });
+    // 引用：内联 SVG，尺寸对齐其他工具栏图标。
+    {
+        auto* b = boxButton();
+        auto* quote = b->AddChild<dui::Svg>(dui::Style()
+            .Width(16.f).Height(16.f));
+        quote->LoadSvgMemory(kQuoteSvg, static_cast<uint32_t>(sizeof(kQuoteSvg) - 1));
+        b->OnClick([this](dui::PointerEvent&) { AppendBlock(rt::BlockKind::Quote); });
+    }
+    // 图片：用内联 SVG 替代字体图标，尺寸对齐其他工具栏图标。
+    {
+        auto* b = boxButton();
+        auto* img = b->AddChild<dui::Svg>(dui::Style()
+            .Width(16.f).Height(16.f));
+        img->LoadSvgMemory(kImageSvg, static_cast<uint32_t>(sizeof(kImageSvg) - 1));
+        b->OnClick([this](dui::PointerEvent&) { InsertImageFile(); });
+    }
 
     scroller_ = panel_->AddChild<dui::Scroller>(dui::Style().FlexGrow(1.f));
     editor_ = scroller_->AddChild<dui::RichEditor>(dui::Style()

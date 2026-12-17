@@ -134,7 +134,8 @@ void KnWindow::BuildUi()
         return dui::Style()
             .Width(kSplitterWidth).FlexShrink(0.f)
             .Background(0xFFEEEEEE)
-            .Cursor(dui::Cursor::SizeWE);
+            .Cursor(dui::Cursor::SizeWE)
+            .When(dui::State::Hover, dui::Style().Background(0xFFdddddd));
     };
     // 列表在最左：右移 splitter → 列表变宽(+)；详情在最右：右移 → 详情变窄(−)。
     auto bindSplitter = [this](Splitter* splitter, float* width, float sign)
@@ -149,7 +150,6 @@ void KnWindow::BuildUi()
     };
 
     listSplitter_ = body->AddChild<Splitter>(splitterStyle());
-    listSplitter_->When(dui::State::Hover, dui::Style().Background(0xFFdddddd));
     bindSplitter(listSplitter_, &listWidth_, 1.f);
 
     canvas_ = body->AddChild<Canvas>();
@@ -240,8 +240,8 @@ void KnWindow::BuildUi()
         .Visible(true).Position(dui::Position::Relative)
         .Background(0xFFEEEEEE)                 // 常态边框色 = splitter 色
         .CornerRadius(dui::CornerRadii(8.f, 0.f, 0.f, 8.f))
-        .Cursor(dui::Cursor::Hand));
-    toggle_->When(dui::State::Hover, dui::Style().Background(0xFF1677FFu));
+        .Cursor(dui::Cursor::Hand)
+        .When(dui::State::Hover, dui::Style().Background(0xFF1677FFu)));
     auto* toggleInner = toggle_->AddChild<dui::Panel>(dui::Style()
         .Position(dui::Position::Absolute)
         .Left(borderDip).Top(borderDip).Right(0.f).Bottom(borderDip)
@@ -271,8 +271,8 @@ void KnWindow::CreateNewKnowledgeButton()
     newKnowledgeBtn_ = blank_->AddChild<dui::Button>(L"新建知识", dui::Style()
         .Padding(dui::Thickness(12.f, 26.f))
         .FontSize(15.f).Color(0xFFFFFFFF).Background(0xFF1677FF)
-        .CornerRadius(6.f).Cursor(dui::Cursor::Hand));
-    newKnowledgeBtn_->When(dui::State::Hover, dui::Style().Background(0xFF4096FF));
+        .CornerRadius(6.f).Cursor(dui::Cursor::Hand)
+        .When(dui::State::Hover, dui::Style().Background(0xFF4096FF)));
     newKnowledgeBtn_->OnClick([this](dui::PointerEvent&) { ShowNewKnowledgeWindow(); });
 }
 
